@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Oil Pump Animation</title>
+  <style>
+    body {
+      background: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: Arial, sans-serif;
+    }
+
+    svg {
+      width: 800px;
+      height: 600px;
+    }
+
+    /* Animation of the rotation of a circle around its axis */
+    .rotating-circle {
+      transform-origin: 300px 48px;
+      animation: rotate 4s infinite ease-in-out;
+    }
+
+    /* Animation of a rocking arrow - attached to a circle */
+    .pump-arm {
+      transform-origin: 300px 48px;
+      animation: pumpArm 2s infinite ease-in-out;
+    }
+
+    /* Animation of the stuffing box */
+    .rod {
+      animation: rodMove 2s infinite ease-in-out;
+    }
+
+    @keyframes rotate {
+      0%, 100% {
+        transform: rotate(-10deg);
+      }
+      50% {
+        transform: rotate(15deg);
+      }
+    }
+
+    @keyframes pumpArm {
+      0%, 100% {
+        transform: rotate(-10deg);
+      }
+      50% {
+        transform: rotate(15deg);
+      }
+    }
+
+    @keyframes rodMove {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(120px);
+      }
+    }
+    
+    /* Borehole mask style - controls color filling */
+    #well-mask {
+      transition: height 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="container" style="position: relative; display: inline-block;">
+
+  <div id="ui" style="
+      position: absolute;  
+      top: 10px;          
+      left: 540px;         
+      background: rgba(255,255,255,0.8); 
+      padding: 10px;
+      border-radius: 5px;
+      z-index: 10;">
+    <div style="margin-bottom: 10px;">
+      <label>Progress: <span id="progress-percent">0%</span> </label>
+      <div id="progress-bar" style="width: 200px; height: 20px; background: #ccc;">
+        <div id="progress-fill" style="height: 100%; width: 0%; background: #007bff;"></div>
+      </div>
+    </div>
+    <div id="status-message" style="font-family: sans-serif; margin-top: 10px;">
+      Status: waiting
+    </div>
+    <button id="start-btn" style="margin-top: 10px; padding: 5px 10px;">Start loading</button>
+  </div>
+  
+  <svg viewBox="0 0 800 600">
+
+      <image href="sky.png" x="0" y="0" width="800" height="300" preserveAspectRatio="none"/>
+      <image href="ground.jpg" x="0" y="300" width="800" height="300" preserveAspectRatio="none"/>
+
+      <!-- Borehole (black base) -->
+    <path id="well-base" d="M 18 12 L 150 -105 L 154.5 -108 L 157.5 -109.5 L 160.5 -111 L 165 -112.5 
+       L 169.5 -111 L 172.5 -109.5 L 177 -108 L 180 -105 L 277.5 -15 
+       L 285 -15 L 340 16.5 L 320 15 L 292 5 L 260 7 L 172.5 -19 L 115 -4" 
+            fill="black"
+            transform="translate(288 493)"/>
+    
+    <!-- Borehole (water mask) -->
+    <g transform="translate(288 493)">
+      <defs>
+        <clipPath id="well-clip">
+          <rect id="well-mask" x="0" y="0" width="400" height="0" />
+        </clipPath>
+      </defs>
+      <path d="M 18 12 L 150 -105 L 154.5 -108 L 157.5 -109.5 L 160.5 -111 L 165 -112.5 
+       L 169.5 -111 L 172.5 -109.5 L 177 -108 L 180 -105 L 277.5 -15 
+       L 285 -15 L 340 16.5 L 320 15 L 292 5 L 260 7 L 172.5 -19 L 115 -4" 
+            fill="#5FA0A0"
+            clip-path="url(#well-clip)"/>
+    </g>
+
+      <!-- Hose2 -->
+      <rect x="465" y="285" width="2" height="189" fill="#333"/>
+
+    <g transform="scale(0.5) translate(350,260)">
+
+      <!-- Base (x and width increased by 2 times) -->
+      <rect x="70" y="300" width="600" height="40" fill="#333"/>
+
+      <!-- Trapezoid -->
+      <path d="M 80 100 L 150 100 L 180 180 L 50 180 Z" fill="#333"
+      transform="translate(19.9 121)"/>
+
+      <!-- Tower1 -->
+      <rect x="252" y="50" width="18" height="270" fill="#333" transform="rotate(10 250 230)"/>
+
+      <!-- Tower2 -->
+      <rect x="327" y="70" width="18" height="270" fill="#333" transform="rotate(-10 250 230)"/>
+
+      <!-- Line1 -->
+      <rect x="276" y="133" width="15" height="185" fill="#333" transform="rotate(30 250 230)"/>
+
+      <!-- Line2 -->
+      <rect x="293" y="183" width="15" height="185" fill="#333" transform="rotate(-30 250 230)"/>
+
+      <!-- Hose3 -->
+      <rect x="582" y="78" width="4" height="225" fill="#333"/>
+
+      <!-- A circle with its own rotation -->
+      <circle class="rotating-circle" cx="300" cy="48" r="32" fill="#333"/>
+        
+      <!-- Circle2 on the ground -->
+      <circle cx="135" cy="230" r="40" fill="#333"/>
+      
+      <!-- The arrow to the circle2 is a vertical line moving around the circle, the upper end is attached to the left end of the rocking boom -->
+      <line id="moving-vertical-line" x1="175" y1="230" x2="110" y2="37.5" stroke="#333" stroke-width="3"/>
+
+      <!-- Rocking Chair Boom -->
+      <g class="pump-arm">
+        <rect x="110" y="20" width="380" height="35" fill="#333" transform="rotate(-15 344 50)"/>
+        
+        <!-- The tip -->
+        <path d="M 20 20 L 40 120 L 74 150 L 180 194 L 200 195
+                A 205 205 0 0 0 20 20" 
+              fill="#333"
+              transform="translate(500 -135) rotate(30)"/>
+      </g>
+
+      <!-- Pipe under the tip -->
+      <path d="M 14.3 13 L 14.3 26 L 19.5 26 L 19.5 32.5 L 26 32.5 L 26 39 L 22.75 39 L 22.75 48.75 L 26 48.75 L 26 58.5 L 19.5 58.5 L 19.5 65 L 16.25 65 L 16.25 74.75 L 3.25 74.75 L 3.25 65 L 0 65 L 0 58.5 L -6.5 58.5
+      L -6.5 48.75 L -3.25 48.75 L -3.25 39 L -6.5 39 L -6.5 32.5 L 0 32.5 L 0 26 L 4.55 26 L 4.55 13" 
+      fill="#333"
+      transform="translate(574.5 227)"/>
+      <!-- Stuffing box -->
+      <rect class="rod" x="579" y="90" width="10" height="30" fill="black"/>
+    
+  </g> 
+</svg>
+<script>
+    // loading animation`
+    const progressFill = document.getElementById('progress-fill');
+    const progressPercentElement = document.getElementById('progress-percent');
+    const statusMessage = document.getElementById('status-message');
+    const startBtn = document.getElementById('start-btn');
+    const wellMask = document.getElementById('well-mask');
+    const maxMaskHeight = 143;
+
+    let startTime = null;
+
+    let progressSteps = [
+      { time: 3000, percent: 5 },
+      { time: 4000, percent: 10 },
+      { time: 6000, percent: 45 },
+      { time: 9000, percent: 75 },
+      { time: 30000, percent: 100 },
+      // Add other steps as needed.
+    ];
+
+    function updateLoadingStatus(currentTime) {
+      const elapsedTime = currentTime - startTime;
+      let targetPercent = 0;
+
+      // We find the current progress based on time
+      for (let i = 0; i < progressSteps.length; i++) {
+        if (elapsedTime >= progressSteps[i].time) {
+          targetPercent = progressSteps[i].percent;
+        } else {
+          // Interpolate between the previous and current step for smoothness
+          if (i > 0) {
+            const prevStep = progressSteps[i - 1];
+            const currentStep = progressSteps[i];
+            const timeDiff = currentStep.time - prevStep.time;
+            const percentDiff = currentStep.percent - prevStep.percent;
+            const elapsedInStep = elapsedTime - prevStep.time;
+            targetPercent = prevStep.percent + (percentDiff * elapsedInStep / timeDiff);
+          }
+          break;
+        }
+      }
+
+      const progress = Math.min(targetPercent / 100, 1);
+      const progressPercent = Math.round(progress * 100);
+      progressFill.style.width = `${progressPercent}%`;
+      progressPercentElement.textContent = `${progressPercent}%`;
+
+      const maskHeight = maxMaskHeight * progress;
+      wellMask.setAttribute('height', maskHeight);
+      wellMask.setAttribute('y', -115 + (maxMaskHeight - maskHeight));
+
+      if (progress >= 1) {
+        loadingComplete();
+      }
+    }
+
+    function loadingComplete() {
+      statusMessage.textContent = "Status: loading is over!";
+      startBtn.disabled = false;
+    }
+
+    function simulateLoading() {
+      startTime = Date.now();
+      statusMessage.textContent = "Status: loading...";
+      startBtn.disabled = true;
+
+      function updateProgress() {
+        const currentTime = Date.now();
+        updateLoadingStatus(currentTime);
+        
+        // Checking if the download has complete
+        const elapsedTime = currentTime - startTime;
+        const maxTime = Math.max(...progressSteps.map(step => step.time));
+        
+        if (elapsedTime < maxTime) {
+          requestAnimationFrame(updateProgress);
+        }
+      }
+
+      requestAnimationFrame(updateProgress);
+    }
+
+    startBtn.addEventListener('click', simulateLoading);
+
+    // line animation
+    const cx = 135, cy = 230, r = 40;
+    const armOriginX = 300, armOriginY = 48;
+    const R = Math.sqrt(Math.pow(110 - armOriginX, 2) + Math.pow(35 - armOriginY, 2));
+    const pumpArmAngleMin = -10 * Math.PI / 180;
+    const pumpArmAngleMax = 15 * Math.PI / 180;
+    const pumpArmPeriod = 2000;
+    const line = document.getElementById('moving-vertical-line');
+    let start = null;
+
+    function animateLine(ts) {
+      if (!start) start = ts;
+      const t = ((ts - start) % pumpArmPeriod) / pumpArmPeriod;
+      const angle = pumpArmAngleMin + (pumpArmAngleMax - pumpArmAngleMin) * 0.5 * (1 - Math.cos(2 * Math.PI * t));
+      const circleAngle = 2 * Math.PI * t + Math.PI / 2;
+      const x1 = cx + r * Math.cos(circleAngle);
+      const y1 = cy + r * Math.sin(circleAngle);
+      const x2 = armOriginX + R * Math.cos(angle + (160.5 * Math.PI / 180));
+      const y2 = armOriginY + R * Math.sin(angle + (160.5 * Math.PI / 180));
+
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+
+      requestAnimationFrame(animateLine);
+    }
+
+    requestAnimationFrame(animateLine);
+  </script>
+
+</body>
+</html>
